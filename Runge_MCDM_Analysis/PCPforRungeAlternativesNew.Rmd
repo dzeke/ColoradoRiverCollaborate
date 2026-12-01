@@ -20,6 +20,41 @@ Visualizations include:
 2. Scatter matrix plot of each 2x2 correlation across all 18 objectives with correlation strength represented by fill color.
 3. Scatter matrix plot of each 2x2 correlation across a subset of 14 objectives with correlation strength represented by fill color.
 
+## Objectives
+
+1. **Humpback Chub Population** - Expected minimum number of
+adult (greater than or equal to [≥] 200 millimeters [mm]) HBC in the Little Colorado River population during the LTEMP
+planning period (20 years).
+2. **Humpback Chub Temperature Suitability Index** - Average temperature suitability index (scale 0–1) for HBC at RM 157 (Havasu Creek) and RM 213 (Pumpkin Spring)
+3. **Rainbow Trout Catch** - Rainbow trout catch rate in
+Glen Canyon National Recreation Area (age 2+ fish per
+angler-hour).
+4. **Rainbow Trout Emigrate** - Rainbow trout emigration rate (number of age-0 RBT moving into Marble Canyon from Glen Canyon per year).
+5. **Rainbow Trout Quality** - Abundance of high-quality RBT
+(greater than [>] 16 inches total length) in the Glen Canyon
+reach.
+6. **Wind Transport Sediment Index** - This WTSI metric captures the availability of fine sediment for movement by wind.
+7. **Grand Canyon Flow Index** - number of days per year that the maximum daily flow is greater than 23,200 cubic feet per second [ft3/s]).
+8. **Time off River Index** - This metric reflects the availability of discretionary time off river for rafting parties, which allows for greater visitation of archaeological sites. From the standpoint of protection of
+archaeological and cultural sites, such discretionary time is not desirable. The time-off-river index is calculated from the mean daily flow levels in the river: daily flows less than 10,000 ft3/s receive a score of 1 (because rafting progress is slow and there is little discretionary time); daily flows greater than 31,500 ft3/s receive a score of 0 (because rafting progress is fast, allowing the most discretionary time); and daily flows between 10,000 and 31,500 ft3/s receive a score based on linear interpolation.
+9. **Power Generation**	- Value of hydropower generation
+(million dollars per year). The value of hydropower energy
+production over a 20-year trace is discounted at 3.375 percent per year. The total net present value of energy production is divided by 20 to provide an annualized measure.
+10. **Power Capacity** - Value of hydropower capacity (million dollars per year).
+11. **Camp Area Index**	- This metric captures the availability of medium (16–25 people) and large (>25 people) campsites on beaches along the Colorado River.
+12. **Fluctuation Index**	- This index measures the fraction of time that the daily fluctuations in flow are within a tolerable range.
+13. **Grand Canyon Rafting Use** - Average boat seats lost per year because of high-flow experiments [HFEs]). During HFEs and for 2 days before and after, Glen Canyon day-rafting operators cannot take recreational passengers. This metric calculates the average number of boat seats lost per year.
+14. **Riparian Vegetation Index** - This index summarizes predicted changes during the 20-year LTEMP period in the relative cover of native vegetation community types and the relative diversity of community types, as described by a seven-state state-and-transition model.
+15. **Sand Load Index** - The cumulative sand
+load transported by high flows [greater than 31,500 ft3/s]
+divided by the cumulative sand load transported in total). The range of this metric is 0–1, with higher values reflecting the potential for larger sandbars because more of the sediment is transported at higher river volumes and hence higher elevations.
+16. **Marsh Vegetation Ratio** - Ratio of frequency of wetland states during the course of 20 years to frequency of wetland states if the initial abundance remained unchanged).
+17. **Mechanical Removal** - Frequency of mechanical
+removal, as measured by the average number of years in
+which trout mechanical removal trips happen.
+18. **Trout Management Flows** — Frequency of trout management flows, as measured by the average number of years in which TMFs happen.
+
+
 David Rosenberg
 Utah State University
 david.rosenberg@usu.edu
@@ -104,7 +139,7 @@ maxes <- ceiling(apply(RungeNumericFlip,2,max))
 Click on any axis title to drag right or left to be next to another axis.
 Select any range on one axis to filter alternatives within that range.
 
-```{r PCPforRunge2, echo=FALSE, warning=FALSE, message=FALSE, fig.width = 12}
+```{r PCPforRunge2, echo=FALSE, warning=FALSE, message=FALSE, fig.width = 16, fig.height = 10}
 
 
 p1 <- RungeNumericFlip %>%
@@ -188,16 +223,16 @@ p1 <- RungeNumericFlip %>%
          )
 
 
-print (p1)
+p1
 
 
 ```
 
-# Figure 2. "Correlation Matrix of Glen Canyon Dam Adaptive Management Objectives
+# Figure 2. "Correlation Matrix Plots of All 18 Glen Canyon Dam Adaptive Management Objectives
 
 ## Darkest Blue = Highest correlation, Lightest Blue = Lowest Correlation
 
-```{r PCPforRunge3, echo=FALSE, warning=FALSE, message=FALSE, fig.width = 12, fig.height = 12}
+```{r PCPforRunge3, echo=FALSE, warning=FALSE, message=FALSE, fig.width = 16, fig.height = 16}
 
 
 #Get the blue color bar
@@ -229,5 +264,27 @@ cpairs(RungeNumeric, dta.o, panel.colors=dta.col, gap=.5, # oma = c(2, 2, 2, 2),
        upper.panel = NULL) 
 
 
+```
+
+# Figure 3. "Correlation Matrix Plots across a subset of 14 Glen Canyon Dam Adaptive Management Objectives
+
+## Darkest Blue = Highest correlation, Lightest Blue = Lowest Correlation
+
+```{r PCPforRunge4, echo=FALSE, warning=FALSE, message=FALSE, fig.width = 16, fig.height = 16}
+
+## Using some columns and removing altnerative 6
+# Remove alternative #6 (F-Steady flow) and keep 14 columns (prune)
+# 1, 2, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18  
+RungeNumericPrune <- RungeNumeric[, c(1, 2, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18)] %>% filter(RungeNumeric$Alter. != 6)
+
+# Replot the scatter plot
+corMatrixPrune <- abs(cor(RungeNumericPrune))
+#dta.col <- dmat.color(corMatrixPrune) # get colors
+dta.col <- dmat.color(corMatrixPrune, colors = c(pBlues[1], pBlues[3], pBlues[5])) # get colors
+
+#Keep column order as is
+dta.o <- c(1:(ncol(RungeNumericPrune))) #order.single(corMatrixAbs)
+cpairs(RungeNumericPrune, dta.o, panel.colors=dta.col, gap=.2, oma = c(2, 2, 2, 2),
+       upper.panel = NULL) 
 
 
