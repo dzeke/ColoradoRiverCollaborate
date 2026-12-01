@@ -38,14 +38,23 @@ RungeNumeric <- RungeAlternatives[!myvars]
 #Hard coding. How to convert from letter to number for a variable?
 RungeNumeric$AltNum <- c(1,2,2,3,3,3,3,4,4,4,4,5,5,5,5,5,5,6,7)
 
-#Again hard code. Axis labels.
-RungeVarsAbrev <- c('HB Chub','HBC Suit.', "RBT Catch", "RBT Emig.", 
-                    "RBT Qual.",   
-                    "Wind Tr.", "GC Flow", "Time Off Riv.",         
-                    "Power Gen.", "Power Cap.", "Camp Area",           
-                    "Flow Fluct.", "GC Raft",  "Rip. Veg.",          
-                    "Sand Load",  "Marsh" , "Mech. Rem.",           
+##Again hard code. Axis labels.
+RungeVarsAbrev <- c('HB Chub','HBC Suit.', "RBT Catch", "RBT Emig.",
+                    "RBT Qual.",
+                    "Wind Tr.", "GC Flow", "Time Off Riv.",
+                    "Power Gen.", "Power Cap.", "Camp Area",
+                    "Flow Fluct.", "GC Raft",  "Rip. Veg.",
+                    "Sand Load",  "Marsh" , "Mech. Rem.",
                     "Trout Flow", "Alter.")
+
+#Axis labels with objective number to help keep track
+RungeVarsAbrevWithNums <- c('1. HB Chub','2. HBC Suit.', "3. RBT Catch", "4. RBT Emig.",
+                    "5. RBT Qual.",
+                    "6. Wind Tr.", "7. GC Flow", "8. Time Off Riv.",
+                    "9. Power Gen.", "10. Power Cap.", "11. Camp Area",
+                    "12. Flow Fluct.", "13. GC Raft",  "14. Rip. Veg.",
+                    "15. Sand Load",  "16. Marsh" , "17. Mech. Rem.",
+                    "18. Trout Flow", "Alter.")
 
 RungeAlts <- c('A-No action', 'B-Increase hydropower', 'C-Condition dependent adaptive', 'D-Combined (C+E)','E-Resource targeted condition dependent','F-More natural flow', 'G-Steady flows')
 
@@ -53,8 +62,8 @@ RungeAlts <- c('A-No action', 'B-Increase hydropower', 'C-Condition dependent ad
 cColsToFlip <- c(4,7,13,17,18)
 RungeNumericFlip <- RungeNumeric
 RungeNumericFlip[,cColsToFlip] <- -RungeNumeric[,cColsToFlip]
-RungeVarsAbrevFlip <- RungeVarsAbrev
-RungeVarsAbrevFlip[cColsToFlip] <- paste0("-",RungeVarsAbrev[cColsToFlip],"")
+RungeVarsAbrevFlip <- RungeVarsAbrevWithNums
+#RungeVarsAbrevFlip[cColsToFlip] <- paste0("-",RungeVarsAbrev[cColsToFlip],"")
 
 #Calculate mins and maxes
 mins <- floor(apply(RungeNumericFlip,2,min))
@@ -68,6 +77,7 @@ p1 <- RungeNumericFlip %>%
   plot_ly(type = 'parcoords',
           #line = list(color='blue'),
           line = list(color =  ~AltNum,
+  #        line = list(color =  ~Alter.,
                       colorscale = 'Viridis', #Jet',
                       showscale = FALSE,
                       reversescale = TRUE,
@@ -138,47 +148,54 @@ p1 <- RungeNumericFlip %>%
             list(range = c(mins[19],maxes[19]),
                  tickvals = c(mins[19],maxes[19]),
                  label = RungeVarsAbrev[19], values = ~AltNum)
+#                 label = RungeVarsAbrev[19], values = ~Alter.)
+  
             )
          )
 
 
 print (p1)
 
-
+#Get the blue color bar
+pBlues <- brewer.pal(9,"Blues")
 
 # Show another matrix correlation plot (18 x 18)
 # Calculate correlation matrix for variables
 # Approach #1 from https://www.r-bloggers.com/scatter-plot-matrices-in-r/
 
 #Set the column names 
-names(RungeNumeric) <- RungeVarsAbrev
+names(RungeNumeric) <- RungeVarsAbrevWithNums
 
 corMatrix <- cor(RungeNumeric[,1:18])
 
-# Approach #2 from https://www.r-bloggers.com/scatter-plot-matrices-in-r/
-pairs(RungeNumeric[,1:18], upper.panel = NULL)
-
+# # Approach #2 from https://www.r-bloggers.com/scatter-plot-matrices-in-r/
+# #pairs(RungeNumeric[,1:18], upper.panel = NULL)
+# pairs(RungeNumeric[,1:18])
 
 # Approach #4 https://www.statmethods.net/graphs/scatterplot.html. Scatter matrix color coding panels that are highly correlated
 # Scatterplot Matrices from the glus Package
 
+## Using all columns - objectives
 corMatrixAbs <- abs(corMatrix) # get correlations
-dta.col <- dmat.color(corMatrixAbs) # get colors
+dta.col <- dmat.color(corMatrixAbs, colors = c(pBlues[1], pBlues[3], pBlues[5])) # get colors
+
 #Keep column order as is
 dta.o <- c(1:18) #order.single(corMatrixAbs)
-cpairs(RungeNumeric, dta.o, panel.colors=dta.col, gap=.5,
-       main="Correlation Matrix of Glen Canyon Dam Adaptive Management Objectives") 
+cpairs(RungeNumeric, dta.o, panel.colors=dta.col, gap=.2, oma = c(2, 2, 2, 2),
+       main="Correlation Matrix of Glen Canyon Dam Adaptive Management Objectives\n(Darkest Blue = Highest correlation, Lightest Blue = Lowest Correlation)", upper.panel = NULL) 
 
-
+## Using some columns and removing altnerative 6
 # Remove alternative #6 (F-Steady flow) and keep 14 columns (prune)
 # 1, 2, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18  
 RungeNumericPrune <- RungeNumeric[, c(1, 2, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18)] %>% filter(RungeNumeric$Alter. != 6)
 
 # Replot the scatter plot
 corMatrixPrune <- abs(cor(RungeNumericPrune))
-dta.col <- dmat.color(corMatrixPrune) # get colors
+#dta.col <- dmat.color(corMatrixPrune) # get colors
+dta.col <- dmat.color(corMatrixPrune, colors = c(pBlues[1], pBlues[3], pBlues[5])) # get colors
+
 #Keep column order as is
 dta.o <- c(1:(ncol(RungeNumericPrune))) #order.single(corMatrixAbs)
-cpairs(RungeNumericPrune, dta.o, panel.colors=dta.col, gap=.5,
-       main="Scatter Matrix showing corelations of Glen Canyon Dam Adaptive Management Objectives\n(", upper.panel = NULL) 
+cpairs(RungeNumericPrune, dta.o, panel.colors=dta.col, gap=.2, oma = c(2, 2, 2, 2),
+       main="Scatter Matrix showing corelations of Glen Canyon Dam Adaptive Management Objectives\n(Darkest Blue = Highest correlation, Lightest Blue = Lowest Correlation)", upper.panel = NULL) 
 
