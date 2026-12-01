@@ -1,14 +1,40 @@
-###  Build Interactive Parallel Coordinate Plot for Lake Maggorrie Management Objectives and Decision Variables (HW 7)
-### Also build a Scatter Matrix Correlation Plot of All 2x2 Combinations of Objectives and Decision Variables
-# David Rosenberg
-# Utah State University
-# david.rosenberg@usu.edu
-# January 21, 2019
-# Updated November 11, 2024
+---
+title: "Multi-Criteria Decision Making Analysis and Visualization for Glen Canyon Dam Release Alternatives"
+author: "David E. Rosenberg"
+date: "November 30, 2026"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Description
+
+This is an R Markdown file. This R code visualizes the multi-attribute data in Table 7 of Runge, M. C., LaGory, K. E., Russell, K., Balsom, J. R., Butler, R. A., Coggins, J. L. G., Grantz, K. A., Hayse, J., Hlohowskyj, I., Korman, J., May, J. E., O'Rourke, D. J., Poch, L. A., Prairie, J. R., VanKuiken, J. C., Van Lonkhuyzen, R. A., Varyu, D. R., Verhaaren, B. T., Veselka, T. D., Williams, N. T., Wuthrich, K. K., Yackulic, C. B., Billerbeck, R. P., and Knowles, G. W. (2015). "Decision analysis to support development of the Glen Canyon Dam long-term experimental and management plan." 2015-5176, U.S. Geological Survey, Reston, VA. http://pubs.er.usgs.gov/publication/sir20155176.
+
+There are 18 objectives across 19 alternatives grouped into 7 families.
+
+Visualizations include:
+1. Parallel coordinate plot in Plotly
+2. Scatter matrix plot across all 18 objectives with correlation strength represented by fill color.
+3. Scatter matrix plot across a subset of 14 objectives with correlation strength represented by fill color.
+
+David Rosenberg
+Utah State University
+david.rosenberg@usu.edu
+
+## Requested Citation
+Recommended Citation
+David E. Rosenberg (2026). "Visualization of Runge et al. Decision Alternatives". Utah State University. Logan, Utah. https://github.com/dzeke/ColoradoRiverCollaborate/tree/main/Runge_MCDM_Analysis
+
+
+```{r PCPforMaggorie, echo=FALSE, warning=FALSE, message=FALSE}
 
 #Clear the workspace
 rm(list = ls())
 
+#Load needed packages
 load.lib <- c("plotly", "readxl", "RColorBrewer", "dplyr", "ggplot2")
 # Then we select only the packages that aren't currently installed.
 install.lib <- load.lib[!load.lib %in% installed.packages()]
@@ -33,12 +59,22 @@ MaggorieVarsAbrev <- c('Flood Intensity (m)','Unmet Irrigation Demand (m3/d)','U
                        'Shortage Slope (x1; radians)', ' Spill Trigger (x2; m3)', 'Spill Slope (x3; radians)')
 
 # Filter only the alternatives that have Dominance 1 meaning they are pareto optimal
-
 dfMaggorieAltsPO <- dfMaggorieAlts %>% filter(Dominance == 1)
+
 
 #Calculate mins and maxes
 mins <- floor(apply(dfMaggorieAltsPO,2,min))
 maxes <- ceiling(apply(dfMaggorieAltsPO,2,max))
+
+```
+
+# Figure 1. Parallel Coordinate Plot
+
+Click on any axis title to drag right or left to be next to another axis.
+Select any range on one axis to filter alternatives within that range.
+
+```{r PCPforMaggorie2, echo=FALSE, warning=FALSE, message=FALSE, fig.width = 12}
+
 
 p <- plot_ly(data = dfMaggorieAltsPO, type = 'parcoords',
           line = list(color='blue'),
@@ -64,18 +100,19 @@ p <- plot_ly(data = dfMaggorieAltsPO, type = 'parcoords',
             list(range = c(mins[7],maxes[7]),
                  tickvals = c(mins[7],maxes[7]),
                  label = MaggorieVarsAbrev[7], values = ~x3)
- 
+
             )
          )
 
 
-print (p)
+p
 
-# Create a shareable link to your chart
-# Set up API credentials: https://plot.ly/r/getting-started
-#chart_link = api_create(p, filename="parcoords-basic")
-#chart_link
 
+```
+
+# Figure 2. Scatter matrix plot
+
+```{r PCPforMaggorie3, echo=FALSE, warning=FALSE, message=FALSE}
 
 ##### Scatter Matrix Correlation Plot in Base R (7 x 7)
 # Calculate correlation matrix for variables
@@ -92,10 +129,14 @@ pairs(dfMaggorieAltsPO[,1:7])
 # pdf(file = "ScatterMatrix.pdf",   # The directory you want to save the file in
 #     width = 6, # The width of the plot in inches
 #     height = 6) # The height of the plot in inches
-# 
-# # Step 2: Create the plot with R code
-# pairs(dfMaggorieAlts[,1:7])
-# 
+
+# Step 2: Create the plot with R code
+#pairs(dfMaggorieAlts[,1:7])
+
 # # Step 3: Run dev.off() to create the file!
 # dev.off()
+
+
+
+
 

@@ -1,7 +1,7 @@
 ---
-title: "Multi-Objective Visualization for Lake Maggorie Reservoir Operations Problem"
+title: "Multi-Criteria Decision Making Analysis and Visualization for Glen Canyon Dam Release Alternatives"
 author: "David E. Rosenberg"
-date: "November 17, 2025"
+date: "November 30, 2026"
 output: html_document
 ---
 
@@ -11,14 +11,23 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Description
 
-This is an R Markdown file. Build:
+This is an R Markdown file. This R code visualizes the multi-attribute data in Table 7 of Runge, M. C., LaGory, K. E., Russell, K., Balsom, J. R., Butler, R. A., Coggins, J. L. G., Grantz, K. A., Hayse, J., Hlohowskyj, I., Korman, J., May, J. E., O'Rourke, D. J., Poch, L. A., Prairie, J. R., VanKuiken, J. C., Van Lonkhuyzen, R. A., Varyu, D. R., Verhaaren, B. T., Veselka, T. D., Williams, N. T., Wuthrich, K. K., Yackulic, C. B., Billerbeck, R. P., and Knowles, G. W. (2015). "Decision analysis to support development of the Glen Canyon Dam long-term experimental and management plan." 2015-5176, U.S. Geological Survey, Reston, VA. http://pubs.er.usgs.gov/publication/sir20155176.
 
-1. Interactive Parallel Coordinate Plot for Lake Maggorrie Management Objectives and Decision Variables (HW 8)
-2. Scatter Matrix Correlation Plot of All 2x2 Combinations of Objectives and Decision Variables
+There are 18 objectives across 19 alternatives grouped into 7 families.
+
+Visualizations include:
+1. Parallel coordinate plot in Plotly
+2. Scatter matrix plot across all 18 objectives with correlation strength represented by fill color.
+3. Scatter matrix plot across a subset of 14 objectives with correlation strength represented by fill color.
 
 David Rosenberg
 Utah State University
 david.rosenberg@usu.edu
+
+## Requested Citation
+Recommended Citation
+David E. Rosenberg (2026). "Visualization of Runge et al. Decision Alternatives". Utah State University. Logan, Utah. https://github.com/dzeke/ColoradoRiverCollaborate/tree/main/Runge_MCDM_Analysis
+
 
 ```{r PCPforMaggorie, echo=FALSE, warning=FALSE, message=FALSE}
 
