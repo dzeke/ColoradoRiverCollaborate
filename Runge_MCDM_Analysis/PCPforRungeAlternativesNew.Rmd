@@ -17,8 +17,8 @@ There are 18 objectives across 19 alternatives grouped into 7 families.
 
 Visualizations include:
 1. Parallel coordinate plot in Plotly
-2. Scatter matrix plot across all 18 objectives with correlation strength represented by fill color.
-3. Scatter matrix plot across a subset of 14 objectives with correlation strength represented by fill color.
+2. Scatter matrix plot of each 2x2 correlation across all 18 objectives with correlation strength represented by fill color.
+3. Scatter matrix plot of each 2x2 correlation across a subset of 14 objectives with correlation strength represented by fill color.
 
 David Rosenberg
 Utah State University
@@ -29,13 +29,13 @@ Recommended Citation
 David E. Rosenberg (2026). "Visualization of Runge et al. Decision Alternatives". Utah State University. Logan, Utah. https://github.com/dzeke/ColoradoRiverCollaborate/tree/main/Runge_MCDM_Analysis
 
 
-```{r PCPforMaggorie, echo=FALSE, warning=FALSE, message=FALSE}
+```{r PCPForRunge, echo=FALSE, warning=FALSE, message=FALSE}
 
 #Clear the workspace
 rm(list = ls())
 
-#Load needed packages
-load.lib <- c("plotly", "readxl", "RColorBrewer", "dplyr", "ggplot2")
+# Load the relevant packages
+load.lib <- c("plotly", "readxl", "RColorBrewer", "dplyr", "ggplot2", "crosstalk", "gclus")
 # Then we select only the packages that aren't currently installed.
 install.lib <- load.lib[!load.lib %in% installed.packages()]
 # And finally we install the missing packages, including their dependency.
@@ -44,27 +44,58 @@ for(lib in install.lib) install.packages(lib,dependencies=TRUE)
 sapply(load.lib,require,character=TRUE)
 
 
-# Read CSV into R dataframe
-dfMaggorieAlts <- read.csv(file="HW8_altsNew.csv", 
+# Read CSV into R Dataframe
+RungeAlternatives <- read.csv(file="RungeTable7.csv", 
                                header=TRUE, 
                                 
                                stringsAsFactors=FALSE,
                                sep=",")
 
-# Reader the header names from the dataframe
-MaggorieVars <- names(dfMaggorieAlts)
 
-# Define column headers to include on the plot
-MaggorieVarsAbrev <- c('Flood Intensity (m)','Unmet Irrigation Demand (m3/d)','Unmet Hydropower Demand (m3/d)', 'Recreation Storage Deficit (m3)',
-                       'Shortage Slope (x1; radians)', ' Spill Trigger (x2; m3)', 'Spill Slope (x3; radians)')
+# Drop the first column
+RungeVars <- names(RungeAlternatives)
+myvars <- names(RungeAlternatives) %in% c(RungeVars[1])
+RungeNumeric <- RungeAlternatives[!myvars]
 
-# Filter only the alternatives that have Dominance 1 meaning they are pareto optimal
-dfMaggorieAltsPO <- dfMaggorieAlts %>% filter(Dominance == 1)
+#Add a variable for the alternative number
+#RungeNumeric$AltLetter <- substr(RungeAlternatives$Strategy,1,1)
+#Hard coding. How to convert from letter to number for a variable?
+RungeNumeric$AltNum <- c(1,2,2,3,3,3,3,4,4,4,4,5,5,5,5,5,5,6,7)
 
+##Again hard code. Axis labels.
+RungeVarsAbrev <- c('HB Chub','HBC Suit.', "RBT Catch", "RBT Emig.",
+                    "RBT Qual.",
+                    "Wind Tr.", "GC Flow", "Time Off Riv.",
+                    "Power Gen.", "Power Cap.", "Camp Area",
+                    "Flow Fluct.", "GC Raft",  "Rip. Veg.",
+                    "Sand Load",  "Marsh" , "Mech. Rem.",
+                    "Trout Flow", "Alter.")
+
+#Axis labels with objective number to help keep track
+RungeVarsAbrevWithNums <- c('1. HB Chub','2. HBC Suit.', "3. RBT Catch", "4. RBT Emig.",
+                    "5. RBT Qual.",
+                    "6. Wind Tr.", "7. GC Flow", "8. Time Off Riv.",
+                    "9. Power Gen.", "10. Power Cap.", "11. Camp Area",
+                    "12. Flow Fluct.", "13. GC Raft",  "14. Rip. Veg.",
+                    "15. Sand Load",  "16. Marsh" , "17. Mech. Rem.",
+                    "18. Trout Flow", "Alter.")
+
+RungeAlts <- c('A-No action', 'B-Increase hydropower', 'C-Condition dependent adaptive', 'D-Combined (C+E)','E-Resource targeted condition dependent','F-More natural flow', 'G-Steady flows')
+
+# Flip the 4, 7, 13, 17, and 18th variables where desired is a low value
+cColsToFlip <- c(4,7,13,17,18)
+RungeNumericFlip <- RungeNumeric
+RungeNumericFlip[,cColsToFlip] <- -RungeNumeric[,cColsToFlip]
+RungeVarsAbrevFlip <- RungeVarsAbrevWithNums
+#RungeVarsAbrevFlip[cColsToFlip] <- paste0("-",RungeVarsAbrev[cColsToFlip],"")
 
 #Calculate mins and maxes
-mins <- floor(apply(dfMaggorieAltsPO,2,min))
-maxes <- ceiling(apply(dfMaggorieAltsPO,2,max))
+mins <- floor(apply(RungeNumericFlip,2,min))
+maxes <- ceiling(apply(RungeNumericFlip,2,max))
+
+##Calculate mins and maxes
+#mins <- apply(RungeNumericFlip,2,min)
+#maxes <- apply(RungeNumericFlip,2,max)
 
 ```
 
@@ -73,69 +104,129 @@ maxes <- ceiling(apply(dfMaggorieAltsPO,2,max))
 Click on any axis title to drag right or left to be next to another axis.
 Select any range on one axis to filter alternatives within that range.
 
-```{r PCPforMaggorie2, echo=FALSE, warning=FALSE, message=FALSE, fig.width = 12}
+```{r PCPforRunge2, echo=FALSE, warning=FALSE, message=FALSE, fig.width = 12}
 
 
-p <- plot_ly(data = dfMaggorieAltsPO, type = 'parcoords',
-          line = list(color='blue'),
+p1 <- RungeNumericFlip %>%
+  plot_ly(type = 'parcoords',
+          #line = list(color='blue'),
+          line = list(color =  ~AltNum,
+  #        line = list(color =  ~Alter.,
+                      colorscale = 'Viridis', #Jet',
+                      showscale = FALSE,
+                      reversescale = TRUE,
+                      cmin = 1,
+                      cmax = 7),
+                    #  cmin = 1, cmax = 7,
+                   # Colorscale is not working. Would like a scale that shows the color and scenario letter.   
+                   #   showscale = TRUE,
+                  #    colorscale = list(c(1,'black'),c(2,'red'),c(3,'blue'),c(4,'blue4'),c(5,'chartreuse'),c(6,'green'),c(7,'orange') )),
+                #      colorscale = list(c(1,'black'),c(2,'red'),c(3,'black'),c(4,'black'),c(5,'black'),c(6,'black'),c(7,'black') )),
+
           dimensions = list(
             list(range = c(mins[1],maxes[1]),
-                 label = MaggorieVarsAbrev[1], values =  ~FloodIntensity,
+                 label = RungeVarsAbrevFlip[1], values =  ~Humpback.Chub,
                  tickvals= c(mins[1],maxes[1])),
             list(range = c(mins[2],maxes[2]),
-                 label = MaggorieVarsAbrev[2], values = ~UnmetIrrDemand,
+                 label = RungeVarsAbrevFlip[2], values = ~Temp.Suit,
                  tickvals= c(mins[2],maxes[2])),
             list(range = c(mins[3],maxes[3]),
-                 label = MaggorieVarsAbrev[3], values =  ~UnmetHydroDemand,
+                 label = RungeVarsAbrevFlip[3], values =  ~Rainbow.Trout.Catch,
                  tickvals= c(mins[3],maxes[3])),
             list(range = c(mins[4],maxes[4]),
-                 label = MaggorieVarsAbrev[4], values = ~UnmetRecreationDemand,
+                 label = RungeVarsAbrevFlip[4], values = ~Rainbow.Trout.Emigrate,
                  tickvals= c(mins[4],maxes[4])),
             list(range = c(mins[5],maxes[5]),
                  tickvals = c(mins[5],maxes[5]),
-                 label = MaggorieVarsAbrev[5], values = ~x1),
+                 label = RungeVarsAbrevFlip[5], values = ~Rainbow.Trout.Quality),
             list(range = c(mins[6],maxes[6]),
                  tickvals = c(mins[6],maxes[6]),
-                 label = MaggorieVarsAbrev[6], values = ~x2),
+                 label = RungeVarsAbrevFlip[6], values = ~Wind.Transport.Sediment.Index),
             list(range = c(mins[7],maxes[7]),
                  tickvals = c(mins[7],maxes[7]),
-                 label = MaggorieVarsAbrev[7], values = ~x3)
-
+                 label = RungeVarsAbrevFlip[7], values = ~Grand.Canyon.Flow.Index),
+            list(range = c(mins[8],maxes[8]),
+                 tickvals= c(mins[8],maxes[8]),
+                 label = RungeVarsAbrevFlip[8], values = ~Time.off.River.Index),
+            list(range = c(mins[9],maxes[9]),
+                 tickvals = c(mins[9],maxes[9]),
+                 label = RungeVarsAbrevFlip[9], values = ~Power.Generation),
+            list(range = c(mins[10],maxes[10]),
+                 tickvals = c(mins[10],maxes[10]),
+                 label = RungeVarsAbrevFlip[10], values = ~Power.Cap.),
+            list(range = c(mins[11],maxes[11]),
+                 tickvals = c(mins[11],maxes[11]),
+                 label = RungeVarsAbrevFlip[11], values = ~Camp.Area.Index),
+            list(range = c(mins[12],maxes[12]),
+                 tickvals = c(mins[12],maxes[12]),
+                 label = RungeVarsAbrevFlip[12], values = ~Fluctuation.Index),
+            list(range = c(mins[13],maxes[13]),
+                 tickvals = c(mins[13],maxes[13]),
+                 label = RungeVarsAbrevFlip[13], values = ~GC.Raft),
+            list(range = c(mins[14],maxes[14]),
+                 tickvals = c(mins[14],maxes[14]),
+                 label = RungeVarsAbrevFlip[14], values = ~Riparian.Veg..Index),
+            list(range = c(mins[15],maxes[15]),
+                 tickvals = c(mins[15],maxes[15]),
+                 label = RungeVarsAbrevFlip[15], values = ~Sand.Load.Index),
+            list(range = c(mins[16],maxes[16]),
+                 tickvals = c(mins[16],maxes[16]),
+                 label = RungeVarsAbrevFlip[16], values = ~Marsh),
+            list(range = c(mins[17],maxes[17]),
+                 tickvals = c(mins[17],maxes[17]),
+                 label = RungeVarsAbrevFlip[17], values = ~Mechanical.Removal),
+            list(range = c(mins[18],maxes[18]),
+                 tickvals = c(mins[18],maxes[18]),
+                 label = RungeVarsAbrevFlip[18], values = ~Trout.Manage.Flow),
+            #Add the alternative number at the end for help interpreting
+            list(range = c(mins[19],maxes[19]),
+                 tickvals = c(mins[19],maxes[19]),
+                 label = RungeVarsAbrev[19], values = ~AltNum)
+#                 label = RungeVarsAbrev[19], values = ~Alter.)
+  
             )
          )
 
 
-p
+print (p1)
 
 
 ```
 
-# Figure 2. Scatter matrix plot
+# Figure 2. "Correlation Matrix of Glen Canyon Dam Adaptive Management Objectives
 
-```{r PCPforMaggorie3, echo=FALSE, warning=FALSE, message=FALSE}
+## Darkest Blue = Highest correlation, Lightest Blue = Lowest Correlation
 
-##### Scatter Matrix Correlation Plot in Base R (7 x 7)
+```{r PCPforRunge3, echo=FALSE, warning=FALSE, message=FALSE, fig.width = 12, fig.height = 12}
+
+
+#Get the blue color bar
+pBlues <- brewer.pal(9,"Blues")
+
+# Show another matrix correlation plot (18 x 18)
 # Calculate correlation matrix for variables
 # Approach #1 from https://www.r-bloggers.com/scatter-plot-matrices-in-r/
-corMatrix <- cor(dfMaggorieAltsPO[,1:7])
 
-# Approach #2 from https://www.r-bloggers.com/scatter-plot-matrices-in-r/
-# Print to Plot window in R Studio
-pairs(dfMaggorieAltsPO[,1:7])
+#Set the column names 
+names(RungeNumeric) <- RungeVarsAbrevWithNums
 
-# # Also Print to PDF
-# #https://bookdown.org/ndphillips/YaRrr/saving-plots-to-a-file-with-pdf-jpeg-and-png.html
-# # Step 1: Call the pdf command to start the plot
-# pdf(file = "ScatterMatrix.pdf",   # The directory you want to save the file in
-#     width = 6, # The width of the plot in inches
-#     height = 6) # The height of the plot in inches
+corMatrix <- cor(RungeNumeric[,1:18])
 
-# Step 2: Create the plot with R code
-#pairs(dfMaggorieAlts[,1:7])
+# # Approach #2 from https://www.r-bloggers.com/scatter-plot-matrices-in-r/
+# #pairs(RungeNumeric[,1:18], upper.panel = NULL)
+# pairs(RungeNumeric[,1:18])
 
-# # Step 3: Run dev.off() to create the file!
-# dev.off()
+# Approach #4 https://www.statmethods.net/graphs/scatterplot.html. Scatter matrix color coding panels that are highly correlated
+# Scatterplot Matrices from the glus Package
 
+## Using all columns - objectives
+corMatrixAbs <- abs(corMatrix) # get correlations
+dta.col <- dmat.color(corMatrixAbs, colors = c(pBlues[1], pBlues[3], pBlues[5])) # get colors
+
+#Keep column order as is
+dta.o <- c(1:18) #order.single(corMatrixAbs)
+cpairs(RungeNumeric, dta.o, panel.colors=dta.col, gap=.5, # oma = c(2, 2, 2, 2),
+       upper.panel = NULL) 
 
 
 
