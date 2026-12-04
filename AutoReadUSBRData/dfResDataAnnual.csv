@@ -620,15 +620,15 @@
 "619",2025,919,"Lake Powell","Powell",43,"Release volume","million acre-feet",7.4805636691
 "620",2025,921,"Lake Mead","Mead",42,"Total Release","cfs",3968518.88618
 "621",2025,921,"Lake Mead","Mead",43,"Release volume","million acre-feet",7.87144242138
-"622",2026,919,"Lake Powell","Powell",25,"Evaporation","million acre-feet",0.181110758874
-"623",2026,919,"Lake Powell","Powell",29,"Inflow","cfs",2248887.87991
-"624",2026,919,"Lake Powell","Powell",30,"Inflow Volume","million acre-feet",4.46060405935
-"625",2026,919,"Lake Powell","Powell",33,"Unregulated Inflow","cfs",1875205.04812
-"626",2026,919,"Lake Powell","Powell",34,"Unregulated Inflow Volume","million acre-feet",3.719414970414
-"627",2026,919,"Lake Powell","Powell",42,"Total Release","cfs",3025329.82085
-"628",2026,919,"Lake Powell","Powell",43,"Release volume","million acre-feet",6.0006541914
-"629",2026,921,"Lake Mead","Mead",42,"Total Release","cfs",3714520.93111
-"630",2026,921,"Lake Mead","Mead",43,"Release volume","million acre-feet",7.36764482151
+"622",2026,919,"Lake Powell","Powell",25,"Evaporation","million acre-feet",0.181110758861002
+"623",2026,919,"Lake Powell","Powell",29,"Inflow","cfs",2248887.88
+"624",2026,919,"Lake Powell","Powell",30,"Inflow Volume","million acre-feet",4.460604059387
+"625",2026,919,"Lake Powell","Powell",33,"Unregulated Inflow","cfs",1875205.04791
+"626",2026,919,"Lake Powell","Powell",34,"Unregulated Inflow Volume","million acre-feet",3.719414970647
+"627",2026,919,"Lake Powell","Powell",42,"Total Release","cfs",3025329.8205477
+"628",2026,919,"Lake Powell","Powell",43,"Release volume","million acre-feet",6.0006541896
+"629",2026,921,"Lake Mead","Mead",42,"Total Release","cfs",3714520.9304989
+"630",2026,921,"Lake Mead","Mead",43,"Release volume","million acre-feet",7.36764482097
 "631",1964,919,"Lake Powell","Powell",17,"Storage","million acre-feet",0.8354
 "632",1965,919,"Lake Powell","Powell",17,"Storage","million acre-feet",4.0868
 "633",1966,919,"Lake Powell","Powell",17,"Storage","million acre-feet",6.4226
